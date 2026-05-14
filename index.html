@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<!--
+  ╔══════════════════════════════════════════════════════╗
+  ║  PHOTOS À METTRE dans le même dossier :             ║
+  ║  photo1.jpg → selfie Rita (haut blanc)              ║
+  ║  photo2.jpg → selfie Rita (blazer noir)             ║
+  ║  photo3.jpg → screenshot WhatsApp "Je t aime"       ║
+  ║  photo4.jpg → photo Mamoune (rue Paris)             ║
+  ╚══════════════════════════════════════════════════════╝
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pour toi, Rita 🌷</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600&display=swap');
+:root{--pink:#ff80aa;--pink2:#ffb3cc;--dark:#07071a;--card:rgba(255,255,255,.05);--border:rgba(255,128,170,.2);--glow:rgba(255,128,170,.3);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{background:var(--dark);color:#fff;font-family:'Quicksand',sans-serif;overflow:hidden;}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;z-index:10;opacity:0;pointer-events:none;transition:opacity .55s;overflow-y:auto;}
+.screen.active{opacity:1;pointer-events:all;}
+
+.card{background:rgba(255,255,255,.05);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:26px;padding:26px 22px;max-width:390px;width:100%;text-align:center;}
+
+/* progress */
+.prog{display:flex;gap:6px;justify-content:center;margin-bottom:20px;flex-wrap:wrap;}
+.pd{width:26px;height:4px;border-radius:3px;background:rgba(255,255,255,.1);transition:background .4s;}
+.pd.done{background:var(--pink);box-shadow:0 0 8px var(--glow);}
+.pd.active{background:var(--pink2);}
+
+/* hint badge revealed after correct */
+.hint-badge{display:none;margin:12px auto 0;background:rgba(255,128,170,.15);border:1px solid var(--pink);border-radius:12px;padding:9px 14px;font-size:.8rem;color:var(--pink2);line-height:1.5;}
+.hint-badge.show{display:block;animation:up .5s ease both;}
+.hint-big{font-family:'Dancing Script',cursive;font-size:1.5rem;color:#fff;}
+
+.etsi{font-family:'Dancing Script',cursive;font-size:clamp(1.6rem,5vw,2.3rem);background:linear-gradient(135deg,#fff,var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;margin-bottom:10px;}
+.clue-txt{font-size:.84rem;color:rgba(255,255,255,.52);line-height:1.75;margin-bottom:18px;}
+
+.pframe{border-radius:16px;border:1.5px dashed rgba(255,128,170,.25);background:rgba(255,128,170,.06);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;color:rgba(255,128,170,.4);font-size:.65rem;margin:0 auto 16px;}
+.pframe img{width:100%;height:100%;object-fit:cover;display:block;}
+
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
+.ch{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px 6px;font-family:'Quicksand',sans-serif;font-size:.88rem;color:#fff;cursor:pointer;font-weight:600;transition:border-color .2s,background .2s,transform .15s;}
+.ch:hover{border-color:var(--pink);background:rgba(255,128,170,.1);transform:scale(1.03);}
+.ch.wrong{animation:shake .4s;border-color:#ff4466!important;background:rgba(255,50,80,.15)!important;}
+.ch.ok{border-color:var(--pink)!important;background:rgba(255,128,170,.22)!important;}
+.ch:disabled{cursor:default;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+.btn{background:linear-gradient(135deg,var(--pink),#b050a0);border:none;border-radius:50px;padding:12px 30px;color:#fff;font-family:'Quicksand',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 6px 22px var(--glow);transition:transform .2s,box-shadow .2s;margin-top:14px;}
+.btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 10px 28px var(--glow);}
+
+/* code */
+.code-row{display:flex;gap:6px;justify-content:center;margin:16px 0 6px;}
+.cd{width:40px;height:52px;background:var(--card);border:1.5px solid var(--border);border-radius:11px;font-size:1.4rem;color:#fff;text-align:center;font-family:'Quicksand',sans-serif;font-weight:700;outline:none;transition:border-color .2s;caret-color:var(--pink);}
+.cd:focus{border-color:var(--pink);box-shadow:0 0 12px var(--glow);}
+.code-hints{margin:10px 0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
+.hint-pill{background:rgba(255,128,170,.12);border:1px solid rgba(255,128,170,.25);border-radius:20px;padding:5px 12px;font-size:.72rem;color:var(--pink2);}
+.code-err{color:#ff5577;font-size:.76rem;margin-top:7px;min-height:16px;}
+
+/* ticket */
+.ticket{background:#1c1c1e;border-radius:18px;overflow:hidden;max-width:320px;width:100%;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:tktIn .9s .3s ease both;}
+@keyframes tktIn{from{opacity:0;transform:scale(.82) translateY(26px)}to{opacity:1;transform:none}}
+.tkt-hd{background:#c8102e;padding:15px 18px;font-size:.9rem;font-weight:700;letter-spacing:.04em;}
+.tkt-bd{padding:18px;}
+.tkt-label{font-size:.62rem;color:rgba(255,255,255,.38);letter-spacing:.07em;text-align:center;margin-bottom:14px;}
+.tkt-route{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.tkt-code{font-size:2.4rem;font-weight:900;}
+.tkt-line{flex:1;margin:0 6px;border-top:1px dashed rgba(255,255,255,.15);position:relative;}
+.tkt-plane{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:.8rem;}
+.tkt-info{text-align:center;color:rgba(255,255,255,.32);font-size:.64rem;line-height:1.9;margin-bottom:4px;}
+.tkt-div{border:none;border-top:1px dashed rgba(255,255,255,.08);margin:12px 0;}
+.tkt-times{display:flex;justify-content:space-between;}
+.tkt-t{font-size:1.65rem;font-weight:800;}
+.tkt-d{font-size:.64rem;color:var(--pink);margin-top:2px;}
+.tkt-ter{font-size:.6rem;color:rgba(255,255,255,.27);margin-top:1px;}
+
+#s6{justify-content:flex-start;padding-top:24px;padding-bottom:40px;}
+#s6 .inner{max-width:380px;width:100%;text-align:center;}
+.rev-title{font-family:'Dancing Script',cursive;font-size:clamp(1.8rem,5.5vw,2.6rem);background:linear-gradient(135deg,#fff,var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;animation:up .8s ease both;}
+
+.ptc{position:fixed;pointer-events:none;z-index:9999;animation:pf var(--dur) ease forwards;}
+@keyframes pf{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.2) rotate(var(--rot))}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<!-- S0 INTRO -->
+<div class="screen active" id="s0">
+  <div class="card">
+    <div style="font-size:2.2rem;margin-bottom:12px">🌷</div>
+    <div class="etsi">Et si… cette page<br>était pour toi ?</div>
+    <p class="clue-txt">
+      Rita.<br>
+      Mamoune a préparé quelque chose pour toi.<br>
+      Quelque chose qu'il garde depuis un moment.<br><br>
+      <em style="color:rgba(255,255,255,.28)">Pour l'avoir… il faut d'abord prouver que c'est bien toi. 🌸</em>
+    </p>
+    <button class="btn" onclick="go(1)">Je suis prête ✨</button>
+  </div>
+</div>
+
+<!-- S1 — La story -->
+<div class="screen" id="s1">
+  <div class="card">
+    <div class="prog"><div class="pd active"></div><div class="pd"></div><div class="pd"></div><div class="pd"></div><div class="pd"></div></div>
+    <div class="etsi">Indice 1 🌙</div>
+    <div class="pframe" style="width:120px;height:155px">
+      <img src="photo1.jpg" alt="" onerror="this.style.display='none';this.nextSibling.style.display='block'" style="display:block">
+      <div style="display:none;text-align:center;padding:8px"><span style="font-size:1.6rem">🤳</span><br>photo1.jpg</div>
+    </div>
+    <p class="clue-txt">
+      Juillet 2025. Il scrollait comme d'habitude.<br>
+      Et puis… ta story.<br>
+      En une fraction de seconde, il a su que t'étais different.<br><br>
+      <em style="color:rgba(255,255,255,.3)">Qu'est-ce qu'il t'a envoyé en réponse ?</em>
+    </p>
+    <div class="choices" id="ch1">
+      <button class="ch" onclick="chk(this,false,1)">😍😍</button>
+      <button class="ch" onclick="chk(this,true,1,2)">✨✨</button>
+      <button class="ch" onclick="chk(this,false,1)">❤️❤️</button>
+      <button class="ch" onclick="chk(this,false,1)">🔥🔥</button>
+    </div>
+    <div class="hint-badge" id="h1">
+      🔑 Premier fragment du code :<br>
+      <span class="hint-big">12</span><br>
+      <span style="font-size:.7rem;color:rgba(255,255,255,.3)">Le jour où il aura tout compris... 💕</span>
+    </div>
+    <button class="btn" id="next1" style="display:none" onclick="go(2)">Indice suivant →</button>
+  </div>
+</div>
+
+<!-- S2 — "Et si" vidéos -->
+<div class="screen" id="s2">
+  <div class="card">
+    <div class="prog"><div class="pd done"></div><div class="pd active"></div><div class="pd"></div><div class="pd"></div><div class="pd"></div></div>
+    <div class="etsi">Indice 2 🎬</div>
+    <div class="pframe" style="width:118px;height:150px">
+      <img src="photo2.jpg" alt="" onerror="this.style.display='none';this.nextSibling.style.display='block'" style="display:block">
+      <div style="display:none;text-align:center;padding:8px"><span style="font-size:1.6rem">🎥</span><br>photo2.jpg</div>
+    </div>
+    <p class="clue-txt">
+      Un soir, tu lui as partagé ta passion.<br>
+      Ces vidéos qui viennent de ton âme,<br>
+      qui commencent toutes par deux mots que vous vous dites souvent...<br><br>
+      <em style="color:rgba(255,255,255,.3)">Ces deux mots, c'est... ?</em>
+    </p>
+    <div class="choices" id="ch2">
+      <button class="ch" onclick="chk(this,false,2)">Un jour...</button>
+      <button class="ch" onclick="chk(this,true,2,3)">Et si...</button>
+      <button class="ch" onclick="chk(this,false,2)">Tu sais...</button>
+      <button class="ch" onclick="chk(this,false,2)">Imagine...</button>
+    </div>
+    <div class="hint-badge" id="h2">
+      🔑 Deuxième fragment :<br>
+      <span class="hint-big">04</span><br>
+      <span style="font-size:.7rem;color:rgba(255,255,255,.3)">Le numéro d'un mois très spécial... 🌸</span>
+    </div>
+    <button class="btn" id="next2" style="display:none" onclick="go(3)">Indice suivant →</button>
+  </div>
+</div>
+
+<!-- S3 — Les appels du soir -->
+<div class="screen" id="s3">
+  <div class="card">
+    <div class="prog"><div class="pd done"></div><div class="pd done"></div><div class="pd active"></div><div class="pd"></div><div class="pd"></div></div>
+    <div class="etsi">Indice 3 🌙</div>
+    <p class="clue-txt" style="margin-top:8px">
+      Chaque jour, sans faute.<br>
+      Peu importe l'heure, peu importe la fatigue.<br>
+      Il y a ce rituel entre vous deux qui ne change jamais.<br><br>
+      <em style="color:rgba(255,255,255,.3)">Qu'est-ce que vous faites chaque soir ?</em>
+    </p>
+    <div class="choices" id="ch3">
+      <button class="ch" onclick="chk(this,false,3)">On se texte</button>
+      <button class="ch" onclick="chk(this,true,3,4)">On s'appelle 📞</button>
+      <button class="ch" onclick="chk(this,false,3)">On regarde un film</button>
+      <button class="ch" onclick="chk(this,false,3)">On s'envoie des vocaux</button>
+    </div>
+    <div class="hint-badge" id="h3">
+      🔑 Troisième fragment :<br>
+      <span class="hint-big">26</span><br>
+      <span style="font-size:.7rem;color:rgba(255,255,255,.3)">L'année où tu lui as tout donné. ✨</span>
+    </div>
+    <button class="btn" id="next3" style="display:none" onclick="go(4)">Indice suivant →</button>
+  </div>
+</div>
+
+<!-- S4 — "Je nous aime" + screenshot -->
+<div class="screen" id="s4">
+  <div class="card">
+    <div class="prog"><div class="pd done"></div><div class="pd done"></div><div class="pd done"></div><div class="pd active"></div><div class="pd"></div></div>
+    <div class="etsi">Indice 4 💬</div>
+    <div class="pframe" style="width:100%;height:190px">
+      <img src="photo3.jpg" alt="" onerror="this.style.display='none';this.nextSibling.style.display='block'" style="display:block">
+      <div style="display:none;text-align:center;padding:8px"><span style="font-size:1.6rem">📱</span><br>photo3.jpg</div>
+    </div>
+    <p class="clue-txt">
+      Ce soir-là, tu lui as dit "Je t'aime".<br>
+      Mais tu lui as dit aussi quelque chose de bien plus rare.<br>
+      Quelque chose que presque personne ne dit jamais...<br><br>
+      <em style="color:rgba(255,255,255,.3)">C'était quoi, ces mots ?</em>
+    </p>
+    <div class="choices" id="ch4">
+      <button class="ch" onclick="chk(this,false,4)">T'es tout pour moi</button>
+      <button class="ch" onclick="chk(this,false,4)">Je t'aime trop fort</button>
+      <button class="ch" onclick="chk(this,true,4,5)">Je nous aime 💕</button>
+      <button class="ch" onclick="chk(this,false,4)">On est parfaits</button>
+    </div>
+    <div class="hint-badge" id="h4">
+      💡 Le code en entier :<br>
+      <span class="hint-big">12 · 04 · 26</span><br>
+      <span style="font-size:.7rem;color:rgba(255,255,255,.3)">Une date que toi seule connais par cœur... 🥹</span>
+    </div>
+    <button class="btn" id="next4" style="display:none" onclick="go(5)">Dernier indice →</button>
+  </div>
+</div>
+
+<!-- S5 — Surnom / darija -->
+<div class="screen" id="s5">
+  <div class="card">
+    <div class="prog"><div class="pd done"></div><div class="pd done"></div><div class="pd done"></div><div class="pd done"></div><div class="pd active"></div></div>
+    <div style="width:82px;height:82px;border-radius:50%;overflow:hidden;margin:0 auto 14px;border:2px solid rgba(255,128,170,.3)">
+      <img src="photo4.jpg" style="width:100%;height:100%;object-fit:cover;object-position:top" alt="" onerror="this.parentElement.innerHTML='<div style=width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem>🧍🏻</div>'">
+    </div>
+    <div class="etsi">Indice 5 🌷</div>
+    <p class="clue-txt">
+      Au tout début, vous aviez des surnoms secrets.<br>
+      Des petits mots rien qu'à vous,<br>
+      avant que tout devienne plus sérieux...<br><br>
+      <em style="color:rgba(255,255,255,.3)">Comment il t'appelait lui, au tout début ? 🥺</em>
+    </p>
+    <div class="choices" id="ch5">
+      <button class="ch" onclick="chk(this,false,5)">Mon cœur 💗</button>
+      <button class="ch" onclick="chk(this,false,5)">Ma chérie 🌸</button>
+      <button class="ch" onclick="chk(this,true,5,6)">Ziounate ✨</button>
+      <button class="ch" onclick="chk(this,false,5)">Mon amour 🌹</button>
+    </div>
+    <div class="hint-badge" id="h5">
+      🔐 T'as tout ce qu'il faut.<br>
+      <span class="hint-big">1 · 2 · 0 · 4 · 2 · 6</span><br>
+      <span style="font-size:.7rem;color:rgba(255,255,255,.3)">Le jour où "Je t'aime" a tout changé pour toujours. 💖</span>
+    </div>
+    <button class="btn" id="next5" style="display:none" onclick="go(6)">Entrer le code 🔐</button>
+  </div>
+</div>
+
+<!-- S6 — CODE -->
+<div class="screen" id="s6">
+  <div class="card" style="max-width:390px">
+    <div style="font-size:1.8rem;margin-bottom:10px">🔐</div>
+    <div class="etsi">Le verrou final</div>
+    <p class="clue-txt">
+      Tu as tous les fragments.<br>
+      Le jour. Le mois. L'année.<br>
+      La date qui a changé leur histoire pour toujours.<br><br>
+      <em style="color:rgba(255,255,255,.3)">Entre le code à 6 chiffres 👇</em>
+    </p>
+    <div class="code-hints">
+      <span class="hint-pill">🔑 <strong>12</strong> — le jour</span>
+      <span class="hint-pill">🔑 <strong>04</strong> — le mois</span>
+      <span class="hint-pill">🔑 <strong>26</strong> — l'année</span>
+    </div>
+    <div class="code-row">
+      <input class="cd" maxlength="1" inputmode="numeric" oninput="ci(this,0)" onkeydown="cb(event,0)">
+      <input class="cd" maxlength="1" inputmode="numeric" oninput="ci(this,1)" onkeydown="cb(event,1)">
+      <input class="cd" maxlength="1" inputmode="numeric" oninput="ci(this,2)" onkeydown="cb(event,2)">
+      <input class="cd" maxlength="1" inputmode="numeric" oninput="ci(this,3)" onkeydown="cb(event,3)">
+      <input class="cd" maxlength="1" inputmode="numeric" oninput="ci(this,4)" onkeydown="cb(event,4)">
+      <input class="cd" maxlength="1" inputmode="numeric" oninput="ci(this,5)" onkeydown="cb(event,5)">
+    </div>
+    <p class="code-err" id="cerr"></p>
+  </div>
+</div>
+
+<!-- S7 — REVEAL -->
+<div class="screen" id="s7">
+  <div class="inner" style="max-width:360px;width:100%;text-align:center;padding-bottom:30px">
+    <p class="rev-title" style="font-family:'Dancing Script',cursive;font-size:clamp(1.7rem,5.5vw,2.4rem);background:linear-gradient(135deg,#fff,var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;animation:up .8s ease both">
+      Et si… je venais<br>te voir ? ✈️
+    </p>
+    <p style="font-size:.8rem;color:rgba(255,255,255,.35);margin-bottom:20px;animation:up .8s .2s ease both;opacity:0">
+      Mamoune arrive à Casablanca.<br>Le 5 juin 2026. Pour toi. Rien que pour toi. 💕
+    </p>
+
+    <div class="ticket">
+      <div class="tkt-hd">ROYAL AIR MAROC AT751</div>
+      <div class="tkt-bd">
+        <div class="tkt-label">YOUR TRIP RESERVATION<br><span style="font-size:.58rem">All times are local to each city</span></div>
+        <div class="tkt-route">
+          <div><div class="tkt-code">ORY</div></div>
+          <div class="tkt-line"><span class="tkt-plane">✈️</span></div>
+          <div style="text-align:right"><div class="tkt-code">CMN</div><div style="font-size:.62rem;color:rgba(255,255,255,.3)">Casablanca</div></div>
+        </div>
+        <div class="tkt-info">3 hours 5 minutes<br>BOEING 737-800 (WINGLETS)</div>
+        <hr class="tkt-div">
+        <div class="tkt-times">
+          <div><div class="tkt-t">21:40</div><div class="tkt-d">05 Jun 2026</div><div class="tkt-ter">Orly · Terminal 4</div></div>
+          <div style="color:rgba(255,255,255,.18);font-size:1.2rem;align-self:center">→</div>
+          <div style="text-align:right"><div class="tkt-t">23:45</div><div class="tkt-d">05 Jun 2026</div><div class="tkt-ter">Mohammed V · T2</div></div>
+        </div>
+      </div>
+    </div>
+
+    <p style="font-family:'Dancing Script',cursive;font-size:1.75rem;color:var(--pink);margin-top:22px;animation:up .8s 1.5s both;opacity:0">
+      Je t'aime, Rita. 🌷
+    </p>
+    <p style="font-size:.7rem;color:rgba(255,255,255,.2);margin-top:6px;animation:up .8s 1.9s both;opacity:0">
+      — ton Mamoune · 2026
+    </p>
+  </div>
+</div>
+
+<script>
+/* STARS */
+const cv=document.getElementById('stars'),cx=cv.getContext('2d');let st=[];
+function rsz(){cv.width=innerWidth;cv.height=innerHeight;}
+function mkS(){st=Array.from({length:180},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:.3+Math.random()*1.3,ph:Math.random()*Math.PI*2,sp:.003+Math.random()*.007}));}
+function dS(t){cx.clearRect(0,0,cv.width,cv.height);st.forEach(s=>{const a=.2+.7*Math.abs(Math.sin(s.ph+t*s.sp));cx.beginPath();cx.arc(s.x,s.y,s.r,0,Math.PI*2);cx.fillStyle=`rgba(255,190,215,${a})`;cx.fill();});requestAnimationFrame(dS);}
+rsz();mkS();requestAnimationFrame(dS);
+window.addEventListener('resize',()=>{rsz();mkS();});
+
+/* NAV */
+function go(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('s'+n);
+  el.classList.add('active');
+  setTimeout(()=>{el.scrollTop=0;},50);
+}
+
+/* CHOICES */
+function chk(btn,ok,qNum,next){
+  const choices=btn.parentElement.querySelectorAll('.ch');
+  if(!ok){
+    btn.classList.add('wrong');
+    setTimeout(()=>btn.classList.remove('wrong'),500);
+    return;
+  }
+  choices.forEach(c=>{c.disabled=true;});
+  btn.classList.add('ok');
+  burst(btn.getBoundingClientRect(),12);
+  const hint=document.getElementById('h'+qNum);
+  const nextBtn=document.getElementById('next'+qNum);
+  setTimeout(()=>{
+    hint.classList.add('show');
+    setTimeout(()=>{nextBtn.style.display='inline-block';},600);
+  },600);
+}
+
+/* CODE */
+const CODE='120426';
+function ci(el,i){
+  const ds=[...document.querySelectorAll('.cd')];
+  if(el.value&&i<5)ds[i+1].focus();
+  const val=ds.map(d=>d.value).join('');
+  if(val.length===6){
+    if(val===CODE){
+      document.getElementById('cerr').textContent='';
+      ds.forEach(d=>d.style.borderColor='var(--pink)');
+      bigBurst();
+      setTimeout(()=>go(7),1200);
+    } else {
+      document.getElementById('cerr').textContent='❌ Pas la bonne combinaison... relis les indices 💕';
+      ds.forEach(d=>{d.style.borderColor='#ff4466';setTimeout(()=>d.style.borderColor='',700);});
+    }
+  } else {
+    document.getElementById('cerr').textContent='';
+  }
+}
+function cb(e,i){
+  if(e.key==='Backspace'){
+    const ds=[...document.querySelectorAll('.cd')];
+    if(!ds[i].value&&i>0){ds[i-1].value='';ds[i-1].focus();}
+  }
+}
+
+/* PARTICLES */
+const EM=['🌷','🌸','💕','💖','🌺','✨','💗','🌼','🌹'];
+function burst(r,n=12){
+  const bx=r.left+r.width/2,by=r.top+r.height/2;
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div');el.className='ptc';
+    el.textContent=EM[Math.floor(Math.random()*EM.length)];
+    const a=Math.random()*Math.PI*2,d=60+Math.random()*130;
+    el.style.cssText=`left:${bx}px;top:${by}px;--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d-50}px;--rot:${Math.random()*360}deg;--dur:${1+Math.random()*.7}s;animation-delay:${Math.random()*.2}s;font-size:${.9+Math.random()*.9}rem;position:fixed;`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),2000);
+  }
+}
+function bigBurst(){
+  for(let i=0;i<40;i++){
+    const el=document.createElement('div');el.className='ptc';
+    el.textContent=EM[Math.floor(Math.random()*EM.length)];
+    const a=Math.random()*Math.PI*2,d=130+Math.random()*260;
+    el.style.cssText=`left:${innerWidth/2}px;top:${innerHeight/2}px;--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px;--rot:${Math.random()*720}deg;--dur:${1.4+Math.random()*1.1}s;animation-delay:${Math.random()*.5}s;font-size:${1.2+Math.random()*1.4}rem;position:fixed;`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),3000);
+  }
+}
+</script>
+</body>
+</html>
